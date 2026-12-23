@@ -16,11 +16,7 @@ pipeline {
             }
         }
         stage('Test') {
-            agent {
-                docker {
-                    image 'alpine:3.20'
-                    args '-u root'
-                }
+            agent any
             }
             steps {
                 sh 'apk add --no-cache python3 py3-pip'
