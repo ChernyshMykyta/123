@@ -1,49 +1,26 @@
 pipeline {
-    options { timestamps() }
-    agent none
+    agent any
+
     stages {
-        stage('Check scm') {
-            agent any
-            steps {
-                checkout scm
-            }
-        }
-        stage('Build') {
-            agent any
-            steps {
-                echo "Building Variant 25 ... #${BUILD_NUMBER}"
-                echo "Build completed"
-            }
-        }
         stage('Test') {
-            agent any
-            }
             steps {
-                sh 'apk add --no-cache python3 py3-pip'
-                sh 'pip install --no-cache-dir --break-system-packages flask xmlrunner'
-                sh 'python3 tests/test_app.py || true'
+                bat '''
+                    python -m pip install -q flask unittest-xml-reporting
+                    python -m unittest discover -s tests -p "test_*.py" -v
+                '''
             }
         }
-        stage('Docker Build & Push') {
-            when {
-                expression { env.DOCKERHUB_REPO != null && env.DOCKERHUB_REPO != '' }
-            }
-            agent any
+
+        stage('Docker Build') {
             steps {
-                sh 'docker build -t ${DOCKERHUB_REPO}:lab4-${BUILD_NUMBER} ./docker_app'
-                sh 'docker push ${DOCKERHUB_REPO}:lab4-${BUILD_NUMBER}'
+                bat 'if exist docker_app\\Dockerfile docker build -t transport-tickets:lab4 -f docker_app/Dockerfile .'
             }
         }
     }
+
     post {
         always {
             junit allowEmptyResults: true, testResults: 'test-reports/*.xml'
         }
-        success {
-            echo 'Application testing successfully completed'
-        }
-        failure {
-            echo 'Oooppss!!! Tests failed!'
-        }
     }
-
+}
