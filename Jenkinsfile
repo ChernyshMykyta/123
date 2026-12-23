@@ -46,4 +46,4 @@ pipeline {
             echo 'Oooppss!!! Tests failed!'
         }
     }
-}
+
