@@ -2,7 +2,7 @@
 from datetime import date, timedelta
 from flask import Flask, jsonify, request
 
-app = ask(__name__)
+app = Flask(__name__)
 
 TARIFFS = {
     "monthly": 650.0,
